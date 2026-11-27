@@ -15,9 +15,10 @@ plumbing do not qualify.
   coordinator on core 0 grows a pool of four workers at run time, alternately on cores 1 and 2, with `co_await
   qb::spawn_on<Worker>(ctx, core, timeout, name)`: each core's `qb::Spawner` builds its worker there from a
   `std::string` moved across, and answers once it is active. The program then asks every worker one job and checks
-  that each answers from the core it was spawned on, with its own name, and measures the caveat: a core the engine
-  does not run answers `unreachable` once the timeout passes. Each verdict line prints only when its measurement
-  holds; the program exits 0 in about half a second.
+  that each answers from the core it was spawned on, with its own name, and shows the caveat: a core the engine
+  does not run answers `unreachable` -- no `Spawner` there to ask, so nothing is sent and nothing is waited for (it
+  used to answer once the timeout and a grace had passed; Huly QB-54). Each verdict line prints only when its
+  measurement holds; the program exits 0.
 
 ## [3.3.0] - 2026-10-26
 

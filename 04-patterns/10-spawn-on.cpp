@@ -10,7 +10,7 @@
  * @prerequisites 01-actors/04-cores-and-placement, 04-patterns/04-scatter-gather
  * @expect "[pool] 4 workers spawned at run time: 2 on core 1, 2 on core 2"
  * @expect "[pool] every worker answered from the core it was spawned on, built from its own std::string"
- * @expect "[pool] core 3 runs no VirtualCore: spawn_on answered unreachable once its timeout passed"
+ * @expect "[pool] core 3 runs no VirtualCore: spawn_on answered unreachable, no Spawner there to ask"
  * @expect "=== spawn_on complete: an elastic pool without a factory actor per core ==="
  *
  * WHAT THIS REPLACES
@@ -31,10 +31,10 @@
  * THE TWO THINGS TO SET UP
  * ------------------------
  * 1. A `qb::Spawner` on every core that accepts run-time creation -- `engine.addActor<qb::Spawner>(c)`
- *    before `start()`. A core without one never answers: `spawn_on` reports `unreachable` once its
- *    timeout passes, which the last section measures against a core the engine does not even run.
+ *    before `start()`. A core without one has nobody to answer: `spawn_on` reports `unreachable` at
+ *    once, with nothing sent, which the last section shows against a core the engine does not run.
  * 2. The CALLING actor registers `qb::SpawnRequest` and resolves it (`resolve_ask`), like any exchange
- *    it `qb::ask`s with. Forget it and the answer is a dead letter: `unreachable`, though the actor
+ *    it `qb::ask`s with. Forget it and the answer is a dead letter: `spawn_on` waits, and the actor
  *    was created all the same.
  *
  * Build:
@@ -142,7 +142,7 @@ public:
             // ---- the caveat: a core with no Spawner -- here, one the engine does not run --------
             const auto absent = co_await qb::spawn_on<Worker>(ctx, kAbsentCore, std::chrono::milliseconds(200), std::string("nowhere"));
             if (absent.status == qb::spawn_status::unreachable)
-                qb::io::cout() << "[pool] core 3 runs no VirtualCore: spawn_on answered unreachable once its timeout passed\n";
+                qb::io::cout() << "[pool] core 3 runs no VirtualCore: spawn_on answered unreachable, no Spawner there to ask\n";
             else
                 qb::io::cout() << "[pool] core 3: unexpected status " << static_cast<int>(absent.status) << "\n";
 
