@@ -47,7 +47,7 @@ concurrency:
 jobs:
   build:
     name: build the corpus against same-named qb + qbm
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # a named image (Huly QB-1283): ubuntu-latest moved to 26.04, which llvm.sh refused; a newer image is a change of its own, run green first
     timeout-minutes: 60
     env:
       # clang, pinned — never the runner's default gcc: the corpus's coroutine-heavy tiers

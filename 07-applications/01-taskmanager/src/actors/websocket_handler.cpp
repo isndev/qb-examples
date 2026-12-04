@@ -118,7 +118,7 @@ bool
 WebSocketHandler::upgrade_connection(qb::io::tcp::socket &&sock, const qb::http::Request &request, qb::http::Response &response) {
     auto *ws_session = registerSession(std::move(sock));
     if (!ws_session) {
-        qb::io::cerr() << "[WebSocketHandler] upgrade failed (session limit reached)\n";
+        qb::io::cerr() << "[WebSocketHandler] upgrade failed (the session limit, or on(WsSession&) threw)\n";
         return false;
     }
 
