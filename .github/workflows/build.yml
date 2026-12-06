@@ -47,7 +47,7 @@ concurrency:
 jobs:
   build:
     name: build the corpus against same-named qb + qbm
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # a named image (Huly QB-1283), the organisation's runners' release: an input of the verdict, moved only by a change run green first; it stops the release float alone -- GitHub still rebuilds it weekly
     timeout-minutes: 60
     env:
       # clang, pinned — never the runner's default gcc: the corpus's coroutine-heavy tiers
