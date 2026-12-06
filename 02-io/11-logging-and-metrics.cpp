@@ -22,7 +22,7 @@
  *
  * WHY qb::io::cout IS NOT THE PRODUCTION ANSWER
  * ---------------------------------------------
- * `qb/src/qb/io.h:101` says so in as many words, and the corpus ignored it: measured over the 55
+ * `qb/src/qb/io.h:102` says so in as many words, and the corpus ignored it: measured over the 55
  * pre-3.0 programs, `qb::io::cout` appeared in 59 files and `QB_LOG_*` in **zero**. The difference
  * is not taste:
  *
@@ -38,7 +38,7 @@
  *
  * THE PART NOBODY EXPECTS
  * -----------------------
- * With `QB_WITH_LOGGING=ON` (the default), `qb/src/qb/io/logger.cpp:217-234` runs a static
+ * With `QB_WITH_LOGGING=ON` (the default), `qb/src/qb/io/logger.cpp:262-279` runs a static
  * initialiser that opens `./qb` with a 512 MB roll, as `qb::io::log::init("./qb", 512)` would, and
  * calls `setLevel(INFO)` (`DEBUG` in a debug build) — so **every** executable linking qb-io creates
  * `./qb.1.log` in its working directory and starts a logging thread before `main()` is entered,
