@@ -32,8 +32,8 @@
  *    concerned, so a business failure is yours to raise: check the response, then `throw`.
  *    (This is the same rule as `qb::answer`, whose `fn` must not throw: carry the failure in
  *    the payload and act on it in the caller.)
- * 3. ROLLBACK IS BEST-EFFORT. An exception thrown by one compensation is swallowed so the
- *    remaining ones still run. What you get back is the ORIGINAL failure, re-thrown after the
+ * 3. ROLLBACK IS BEST-EFFORT. An exception thrown by one compensation is contained -- logged
+ *    at WARN -- so the remaining ones still run. What you get back is the ORIGINAL failure, re-thrown after the
  *    rollback — not whatever went wrong while undoing.
  * 4. A KILL IS NOT A FAILURE. If the actor is killed mid-saga, `cancelled_error` propagates
  *    WITHOUT compensating: the process is going away and running undo work on a dying actor is
