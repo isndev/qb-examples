@@ -226,7 +226,7 @@ public:
      * @param size Total size of the message (header + payload)
      */
     void
-    onMessage(std::size_t size) noexcept override {
+    onMessage(std::size_t size) override {
         auto &buffer = this->_io.in();
 
         MessageHeader header{};

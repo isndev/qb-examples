@@ -115,7 +115,7 @@ public:
     // The archetype has already consumed the 4-byte header by the time this runs, so `size` is
     // the PAYLOAD length and `in().cbegin()` is the first payload byte.
     void
-    onMessage(std::size_t size) noexcept final {
+    onMessage(std::size_t size) final {
         this->_io.on(message{this->_io.in().cbegin(), size});
     }
 };

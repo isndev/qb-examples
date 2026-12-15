@@ -20,6 +20,17 @@ plumbing do not qualify.
   used to answer once the timeout and a grace had passed; Huly QB-54). Each verdict line prints only when its
   measurement holds; the program exits 0.
 
+### Changed
+
+- **The example protocols declare their `onMessage()` without `noexcept` (Huly QB-1283).** qb-io's
+  `IProtocol::onMessage()` is no longer `noexcept`: what a handler throws through it ends the session with
+  `disconnect_reason::handler_error`, logged, where a throw terminated the process. The seven overrides of
+  `02-io/05-custom-protocol`, `02-io/06-framing-toolbox`, the chat and pub/sub services and the market-data hub kept
+  `noexcept`, which still terminates on a throw -- a `std::string` that cannot be allocated, a handler that throws --
+  and they are what a reader copies. The WebSocket handlers of the task manager and the auction house declare an
+  `on(WsSession&)` hook: a `registerSession()` that returns `nullptr` there is the session limit, or that hook having
+  thrown (the session ended), and the message they print now says both -- it named the limit alone.
+
 ## [3.3.0] - 2026-10-26
 
 ### Added

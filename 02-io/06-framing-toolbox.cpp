@@ -100,7 +100,7 @@ public:
     };
 
     void
-    onMessage(std::size_t size) noexcept final {
+    onMessage(std::size_t size) final {
         const auto payload = this->shiftSize(size);
         if (payload == 0) {
             // An empty record (`||`) is malformed. Refusing ONE frame is not an option a stream
@@ -129,7 +129,7 @@ public:
     };
 
     void
-    onMessage(std::size_t size) noexcept final {
+    onMessage(std::size_t size) final {
         this->_io.on(message{std::string_view(this->_io.in().cbegin(), this->shiftSize(size))});
     }
 };
@@ -147,7 +147,7 @@ public:
     };
 
     void
-    onMessage(std::size_t size) noexcept final {
+    onMessage(std::size_t size) final {
         this->_io.on(message{size, this->_io.in().cbegin()});
     }
 };
