@@ -16,9 +16,8 @@ plumbing do not qualify.
   qb::spawn_on<Worker>(ctx, core, timeout, name)`: each core's `qb::Spawner` builds its worker there from a
   `std::string` moved across, and answers once it is active. The program then asks every worker one job and checks
   that each answers from the core it was spawned on, with its own name, and shows the caveat: a core the engine
-  does not run answers `unreachable` -- no `Spawner` there to ask, so nothing is sent and nothing is waited for (it
-  used to answer once the timeout and a grace had passed; Huly QB-54). Each verdict line prints only when its
-  measurement holds; the program exits 0.
+  does not run answers `unreachable` at once -- no `Spawner` there to ask, so nothing is sent and nothing is waited
+  for. Each verdict line prints only when its measurement holds; the program exits 0.
 
 ### Changed
 
