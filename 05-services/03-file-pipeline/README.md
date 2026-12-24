@@ -43,16 +43,16 @@ A `ClientActor` asks for files to be written and read back. It never touches a f
 * **"Offload blocking I/O" is not what happens.** Both workers wrap their file work in
   `qb::io::async::callback(lambda)` with **one** argument (`file_worker.h:112`, `:176`). That overload schedules
   nothing — it calls the function **inline, synchronously**, right there in the handler
-  (`qb/src/qb/io/async/io.h:537-541`). The `open`/`read`/`write` therefore run on the worker's own VirtualCore thread,
+  (`qb/src/qb/io/async/io.h:540-544`). The `open`/`read`/`write` therefore run on the worker's own VirtualCore thread,
   inside the event handler, exactly as if the lambda had been inlined. The parallelism in this example is real, but it
   comes from having **four worker actors on three cores**, not from the callback. To actually defer to the next loop
-  turn you would use `qb::io::async::defer(fn)` (`qb/src/qb/io/async/listener.h:1585-1592`); to run after a delay,
+  turn you would use `qb::io::async::defer(fn)` (`qb/src/qb/io/async/listener.h:1731-1738`); to run after a delay,
   `qb::io::async::callback(fn, duration)`.
 
 > **`ClientActor`'s two delays are coroutines, not timers — and that is the point.**
 > `main.cpp:180` (`startTests` after 500 ms) and `main.cpp:335` (broadcast the kill after 1 s) used to be
 > `qb::io::async::callback([this]..., delay)`, which heap-allocates a `Timeout` owned by the **event loop**, not by the
-> actor (`qb/src/qb/io/async/io.h:571`). Nothing cancels it if the actor dies first, and the lambda then dereferences
+> actor (`qb/src/qb/io/async/io.h:589`). Nothing cancels it if the actor dies first, and the lambda then dereferences
 > freed memory. Both now go through one lifetime-bound helper (`ClientActor::scheduleTick<T>`, `main.cpp:269-276`):
 >
 > ```cpp
@@ -65,8 +65,8 @@ A `ClientActor` asks for files to be written and read back. It never touches a f
 > }
 > ```
 >
-> `spawn` is `qb/src/qb/core/Actor.h:1386-1387`; `Actor::kill()` cancels its scope at
-> `qb/src/qb/core/Actor.cpp:712-718`. Never capture `this` in the coroutine — the work moves into
+> `spawn` is `qb/src/qb/core/Actor.h:1393-1394`; `Actor::kill()` cancels its scope at
+> `qb/src/qb/core/Actor.cpp:716-722`. Never capture `this` in the coroutine — the work moves into
 > `on(StartTestsTick&)` (`main.cpp:185-188`) / `on(ShutdownTick&)` (`main.cpp:190-194`), which only run on a live
 > actor. Note the contrast with the workers
 > above: their `callback(fn)` is the one-argument overload and runs inline, so capturing `this` there is fine.
