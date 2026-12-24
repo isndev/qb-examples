@@ -39,8 +39,8 @@
  * THE PART NOBODY EXPECTS
  * -----------------------
  * With `QB_WITH_LOGGING=ON` (the default), `qb/src/qb/io/logger.cpp:264-274` runs a static
- * initialiser that opens `./qb` with a 512 MB roll, as `qb::io::log::init("./qb", 512)` would, and
- * calls `setLevel(INFO)` (`DEBUG` in a debug build) — so **every** executable linking qb-io creates
+ * initialiser that opens `./qb` with a 512 MB roll unless a log is open already; the level is a
+ * constant of the build (INFO, DEBUG without `NDEBUG`) — so **every** executable linking qb-io creates
  * `./qb.1.log` in its working directory and starts a logging thread before `main()` is entered,
  * whether or not it ever logs a line. Measured on this tree: an empty `qb.1.log` sits next to every
  * example binary that has ever been run. Two consequences worth knowing: a service whose working
