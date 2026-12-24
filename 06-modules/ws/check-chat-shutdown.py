@@ -15,10 +15,15 @@ import os
 import signal
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from process_waits import START_SECONDS  # noqa: E402
 
 
 TARGET = "qb-example-modules-ws-chat-server"
@@ -84,7 +89,7 @@ class ClientPeer:
             self.listener.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, receive_buffer)
         self.listener.bind(("127.0.0.1", 0))
         self.listener.listen(2)
-        self.listener.settimeout(4)
+        self.listener.settimeout(START_SECONDS)  # for the first connection: it counts the client's start too
         self.url = f"ws://127.0.0.1:{self.listener.getsockname()[1]}/ws"
         self.tempdir = tempfile.TemporaryDirectory(prefix="qb-ws-client-")
         self.proc = subprocess.Popen([str(binary)], stdin=subprocess.PIPE,
@@ -123,7 +128,14 @@ class ClientPeer:
         self.proc.stdin.flush()
 
     def accept_upgrade(self):
-        peer, _ = self.listener.accept()
+        try:
+            peer, _ = self.listener.accept()
+        except socket.timeout as late:
+            with self.cv:
+                tail = bytes(self.output[-300:]).decode(errors="replace")
+            raise AssertionError(f"client opened no connection within {self.listener.gettimeout():.0f} s; "
+                                 f"exit={self.proc.poll()}, output={tail or '(none)'!r}") from late
+        self.listener.settimeout(4)  # the client runs now
         peer.settimeout(3)
         self.peers.append(peer)
         request = b""
@@ -366,8 +378,9 @@ def check_case(binary, announced, normal_close=False, unannounced_close=False):
     label = f"announced={announced} normal_close={normal_close} unannounced_close={unannounced_close}"
     try:
         # Printed after Main::start(); the example flushes this readiness line.
-        if not server.wait_line("WebSocket endpoint:"):
-            raise AssertionError("server never reached startup readiness")
+        if not server.wait_line("WebSocket endpoint:", START_SECONDS):
+            raise AssertionError(f"server was not ready {START_SECONDS} s after its launch; exit={server.proc.poll()}, "
+                                 f"its output{' follows' if server.lines else ': none'}")
         for index in range(announced):
             server.connect(f"audit{index}")
         if unannounced_close:

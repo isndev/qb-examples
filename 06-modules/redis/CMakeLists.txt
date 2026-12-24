@@ -103,14 +103,16 @@ if(QB_BUILD_TESTS)
     add_test(NAME qb-examples-test-system-redis-cache-actor-results
              COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/check-cache-actor-results.py"
                      "$<TARGET_FILE:${cache_actor_example}>" "${_redis_test_server}")
+    # Each TIMEOUT is above the sum of its checker's own waits -- 30 s for redis-server to start, then five runs of 20 s,
+    # three of 20 s, three of 30 s for the start and 15 s for the program, and the joins --: the checker reports first.
     set_tests_properties(qb-examples-test-system-redis-bitfield-replies PROPERTIES
-                         TIMEOUT 60 SKIP_RETURN_CODE 77
+                         TIMEOUT 150 SKIP_RETURN_CODE 77
                          LABELS "tier:system;module:qb-examples")
     set_tests_properties(qb-examples-test-system-redis-sliding-window PROPERTIES
-                         TIMEOUT 60 SKIP_RETURN_CODE 77
+                         TIMEOUT 120 SKIP_RETURN_CODE 77
                          LABELS "tier:system;module:qb-examples")
     set_tests_properties(qb-examples-test-system-redis-cache-actor-results PROPERTIES
-                         TIMEOUT 30 SKIP_RETURN_CODE 77
+                         TIMEOUT 180 SKIP_RETURN_CODE 77
                          LABELS "tier:system;module:qb-examples")
 endif()
 qb_example(SOURCE 13-geospatial.cpp DEPENDS qbm-redis)

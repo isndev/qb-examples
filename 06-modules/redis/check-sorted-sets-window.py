@@ -9,8 +9,11 @@ import subprocess
 import sys
 import tempfile
 import threading
-import time
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from process_waits import wait_for  # noqa: E402
 
 
 def free_port():
@@ -238,15 +241,7 @@ def main(binary, redis_server):
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         try:
-            for _ in range(100):
-                try:
-                    probe = Redis(port)
-                    probe.close()
-                    break
-                except OSError:
-                    time.sleep(0.05)
-            else:
-                raise RuntimeError("disposable Redis did not start")
+            wait_for(lambda: Redis(port).close() is None, server, "disposable Redis")
             test_script(port, script_from_example())
             env = os.environ.copy()
             env["QB_EXAMPLE_REDIS_URI"] = f"tcp://127.0.0.1:{port}"

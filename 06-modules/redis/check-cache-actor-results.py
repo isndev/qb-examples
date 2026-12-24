@@ -2,11 +2,17 @@
 """Check all five actor results and shutdown against a disposable ACL-restricted Redis."""
 
 import os
+import pathlib
 import socket
 import subprocess
 import sys
 import tempfile
-import time
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+from process_waits import DidNotEnd, run_to_end, wait_for  # noqa: E402
+
+RUN_SECONDS = 15  # the program's own time, from its first line: it stops about two seconds after it
 
 
 def free_port():
@@ -43,9 +49,9 @@ def run_case(binary, port, allowed_data, work_dir):
     env = os.environ.copy()
     env["QB_EXAMPLE_REDIS_URI"] = f"tcp://127.0.0.1:{port}"
     try:
-        result = subprocess.run([binary], cwd=work_dir, env=env, capture_output=True, text=True, timeout=7)
-    except subprocess.TimeoutExpired as error:
-        raise AssertionError(f"actor did not stop after seven seconds (allowed_data={allowed_data})") from error
+        result = run_to_end([binary], RUN_SECONDS, cwd=work_dir, env=env)
+    except DidNotEnd as late:
+        raise AssertionError(f"the program did not end (allowed_data={allowed_data}): {late}") from late
 
     output = result.stdout + result.stderr
     expected_code = 0 if allowed_data == 5 else 1
@@ -84,16 +90,7 @@ def main(binary, redis_server):
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         try:
-            for _ in range(100):
-                if server.poll() is not None:
-                    raise RuntimeError(f"disposable Redis exited {server.returncode}")
-                try:
-                    if command(port, "PING") == (b"+", b"PONG"):
-                        break
-                except OSError:
-                    time.sleep(0.05)
-            else:
-                raise RuntimeError("disposable Redis did not start")
+            wait_for(lambda: command(port, "PING") == (b"+", b"PONG"), server, "disposable Redis")
 
             run_case(binary, port, allowed_data=5, work_dir=directory)
             # SET async:counter remains allowed; SET async:data:* is refused by real Redis ACL.

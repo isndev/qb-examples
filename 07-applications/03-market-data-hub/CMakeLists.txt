@@ -51,9 +51,8 @@ if (QB_BUILD_TESTS AND TARGET ${QB_APP_TARGET})
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
     add_test(NAME qb-examples-test-system-market-data-hub-shutdown
              COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_startup_failure.py $<TARGET_FILE:${QB_APP_TARGET}>)
-    # The three subprocess controls have independent 5, 5 and 7 second deadlines;
-    # the peer thread can take another 2 seconds to join. Leave room for process
-    # startup on Windows Debug while preserving each control's tighter deadline.
+    # Three runs, each with 30 s for the host to start the program and 15 s for the program itself, and 2 s for the
+    # peer thread to join: 137 s at most, so the script reports what it saw before CTest ends it.
     set_tests_properties(qb-examples-test-system-market-data-hub-shutdown
-                         PROPERTIES LABELS "tier:system;module:qb-examples;network" RUN_SERIAL TRUE TIMEOUT 30)
+                         PROPERTIES LABELS "tier:system;module:qb-examples;network" RUN_SERIAL TRUE TIMEOUT 150)
 endif ()

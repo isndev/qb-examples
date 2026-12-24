@@ -2,12 +2,16 @@
 """Run the cardinality example against disposable Redis and altered BITFIELD replies."""
 
 import os
+import pathlib
 import socket
 import subprocess
 import sys
 import tempfile
 import threading
-import time
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+from process_waits import wait_for  # noqa: E402
 
 
 def free_port():
@@ -120,6 +124,14 @@ def run_case(binary, redis_port, case):
     print(f"{case}: exit {result.returncode}, {seen['commands']} commands, cleanup empty")
 
 
+def answers_ping(redis_port):
+    with socket.create_connection(("127.0.0.1", redis_port), timeout=0.2) as sock:
+        sock.sendall(b"*1\r\n$4\r\nPING\r\n")
+        with sock.makefile("rb") as reader:
+            _, answer = read_resp(reader)
+    return answer == b"PONG"
+
+
 def main(binary, redis_server):
     if redis_server == "--redis-unavailable":
         print("SKIP: redis-server was unavailable at configure time")
@@ -132,18 +144,7 @@ def main(binary, redis_server):
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         try:
-            for _ in range(100):
-                try:
-                    with socket.create_connection(("127.0.0.1", redis_port), timeout=0.2) as sock:
-                        sock.sendall(b"*1\r\n$4\r\nPING\r\n")
-                        with sock.makefile("rb") as reader:
-                            _, answer = read_resp(reader)
-                        if answer == b"PONG":
-                            break
-                except OSError:
-                    time.sleep(0.05)
-            else:
-                raise RuntimeError("disposable Redis did not start")
+            wait_for(lambda: answers_ping(redis_port), server, "disposable Redis")
             for case in ("normal", "error-first", "error-second", "short-first", "short-second"):
                 run_case(binary, redis_port, case)
         finally:

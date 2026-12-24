@@ -14,7 +14,10 @@ import socket
 import subprocess
 import sys
 import tempfile
-import time
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
+from process_waits import wait_for  # noqa: E402
 
 
 PORT = 8080
@@ -34,6 +37,15 @@ def request(method, target, body=None, content_type=None):
     status = response.status
     connection.close()
     return status, json.loads(payload)
+
+
+def answers(target):
+    """Whether the server gives `target` an HTTP response. OSError: it does not listen yet."""
+    try:
+        request("GET", target)
+    except http.client.HTTPException:
+        return False
+    return True
 
 
 def check(condition, message):
@@ -62,16 +74,10 @@ def server(binary, workdir, ready_path):
     with log_path.open("wb") as log:
         process = subprocess.Popen([str(executable)], cwd=workdir, stdout=log, stderr=log)
         try:
-            for _ in range(100):
-                if process.poll() is not None:
-                    raise RuntimeError(f"server exited early: {log_path.read_text(errors='replace')}")
-                try:
-                    request("GET", ready_path)
-                    break
-                except (OSError, http.client.HTTPException):
-                    time.sleep(0.05)
-            else:
-                raise RuntimeError(f"server did not bind: {log_path.read_text(errors='replace')}")
+            try:
+                wait_for(lambda: answers(ready_path), process, "server")
+            except RuntimeError as not_ready:
+                raise RuntimeError(f"{not_ready}; its output:\n{log_path.read_text(errors='replace') or '(none)'}") from not_ready
             yield
         finally:
             process.terminate()

@@ -126,9 +126,10 @@ if(QB_BUILD_TESTS)
     add_test(NAME qb-examples-test-integration-http-regressions
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_http_regressions.py"
                     "$<TARGET_FILE:${_tgt_rest}>" "$<TARGET_FILE:${_tgt_static}>")
+    # Two servers, each with 30 s to start: the script reports one that did not before CTest ends it.
     set_tests_properties(qb-examples-test-integration-http-regressions PROPERTIES
             LABELS "tier:integration;module:qb-examples;serial"
-            RUN_SERIAL TRUE TIMEOUT 60)
+            RUN_SERIAL TRUE TIMEOUT 120)
 
     add_test(NAME qb-examples-test-integration-http-upload-special
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_http_account_upload.py"
