@@ -100,6 +100,9 @@ plumbing do not qualify.
 
 ### Fixed
 
+- **The file workers of `05-services/03-file-pipeline` say that their closures copy the request (Huly QB-1284).**
+  `[this, request = request]`, where `[this, request]` captured a reference by its bare name: built by cl as C++20, a
+  copy refused its memory there ends the program instead of throwing. It is the form a reader copies.
 - **Payload and lifecycle lessons reflect the current implementation (Huly QB-1102).**
   Event pipes grow without relocating queued events; replies and forwards can still relocate
   them. Correct the routing-field validation, ring enqueue and immediate-callback references,

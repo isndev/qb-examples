@@ -109,7 +109,7 @@ public:
         // and the body. It is also not asynchronous — the read below blocks this core's loop.
         // What the example really demonstrates is the WORKER-POOL shape: the blocking work is
         // moved off the manager's core onto a worker actor's core, not off the loop.
-        qb::io::async::callback([this, request, file_content]() {
+        qb::io::async::callback([this, request = request, file_content]() {
             qb::io::sys::file file;
             bool              success = false;
             std::string       error_msg;
@@ -173,7 +173,7 @@ public:
         qb::io::cout() << "FileWorker " << id() << " processing write request: " << request.filepath.c_str() << std::endl;
 
         // One-argument overload: runs INLINE (see the note in on(ReadFileRequest&)).
-        qb::io::async::callback([this, request]() {
+        qb::io::async::callback([this, request = request]() {
             qb::io::sys::file file;
             bool              success       = false;
             size_t            bytes_written = 0;
