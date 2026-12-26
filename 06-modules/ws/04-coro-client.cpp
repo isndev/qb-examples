@@ -76,8 +76,8 @@
 
 using namespace std::chrono_literals;
 
-// NAMED namespace: `coro_session` spawns a lambda into a frame type defined in a qb header, and an
-// anonymous-namespace session would give that frame a field of no-linkage type.
+// NAMED namespace: a framework template that spawns a lambda, as `coro_session` did until 3.4, gives its
+// frame a field of no-linkage type over an anonymous one (the header of 03-coro-session.cpp says why).
 namespace ws_coro_client_example {
 
 using qb::http::ws::CloseStatus;

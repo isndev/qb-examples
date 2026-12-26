@@ -45,12 +45,12 @@
  *
  * THE FIXTURE LIVES IN A NAMED NAMESPACE, AND THAT IS A RULE
  * ----------------------------------------------------------
- * `coro_session` spawns a lambda into `CoroutineScheduler::invoke_owned_<F>`, whose frame is a
- * class DEFINED IN A QB HEADER. A session type declared in an anonymous namespace gives that
- * frame a field of no-linkage type, which g++-14 reports as `-Werror=subobject-linkage` — and
- * reports for only some of the instances, so the compiler is not the oracle here.
- * `qb/scripts/check-coro-fixture-linkage.py` is what makes it a rule; note that its scope today
- * is the four test trees and NOT `examples/`, so this file obeys the rule by hand.
+ * A framework template that spawns a LAMBDA keeps the closure in a frame that is a class DEFINED
+ * IN A QB HEADER: over a type of an anonymous namespace that frame has a field of no-linkage type,
+ * and g++ reports `-Werror=subobject-linkage`, for some of the instances only. `coro_session` did
+ * until 3.4 and spawns a named coroutine since; the convention stays, so that a program does not
+ * depend on how its base starts one. `qb/scripts/check-coro-fixture-linkage.py` holds it, over the
+ * test trees and `examples/`, for every template that spawns a lambda.
  *
  * WHY THE CLIENT SIDE IS HERE AT ALL
  * -----------------------------------

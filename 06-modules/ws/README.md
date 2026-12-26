@@ -446,11 +446,11 @@ This architecture demonstrates **real-world patterns** for building scalable, ma
 * **Three rules of the base**: `Self` must define `task<void> run()`; the base holds a `shared_ptr` for
   the coroutine's whole life, so `run()` MUST eventually return or the session leaks; and frames that
   arrive with nobody parked are buffered to `set_pending_cap()`, past which the OLDEST is dropped.
-* **The fixture lives in a NAMED namespace**, and that is a rule: `coro_session` spawns a lambda into a
-  frame type defined in a qb header, so an anonymous-namespace session gives that frame a field of
-  no-linkage type (`-Werror=subobject-linkage` on g++-14, and only for some instances).
-  `qb/scripts/check-coro-fixture-linkage.py` is the guard for it — note that its scope today is the
-  four TEST trees and NOT `examples/`, so these two files obey it by hand.
+* **The fixture lives in a NAMED namespace**, and that is a rule: a framework template that spawns a
+  lambda, as `coro_session` did until 3.4, gives a frame defined in a qb header a field of no-linkage
+  type over an anonymous one (`-Werror=subobject-linkage` on g++, and only for some instances). It
+  spawns a named coroutine since, and the convention stays: `qb/scripts/check-coro-fixture-linkage.py`
+  holds it, over the test trees and `examples/`, for every template that spawns a lambda.
 * **Run**: `./build/presets/release/examples/06-modules/ws/qb-example-modules-ws-coro-session`
 
 ---
