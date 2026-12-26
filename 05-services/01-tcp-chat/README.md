@@ -66,7 +66,7 @@ This example showcases a wide range of QB framework features:
 * **Actor Lifecycle**: `onInit()`, `kill()`, handling `qb::KillEvent`.
 * **Periodic Callbacks**: `qb::ICallback` — `registerCallback(*this)` (`client/InputActor.cpp:29`) plus the
   `on(qb::LoopEvent const&)` override (`client/InputActor.cpp:39`, `client/InputActor.h:92`). The hook is
-  `on(qb::LoopEvent const&)`, declared pure virtual at `qb/src/qb/core/icallback.h:169`; there is no `onCallback()`
+  `on(qb::LoopEvent const&)`, declared pure virtual at `qb/src/qb/core/icallback.h:170`; there is no `onCallback()`
   method.
 * **State Management**: Actors like `ChatRoomActor` encapsulate and manage application state.
 

@@ -26,10 +26,12 @@
  * `qb::io::async::with_timeout<Derived>` reads like a periodic timer and is not one. Its contract
  * is *inactivity*: it fires `Derived::on(event::timer&)` only when nothing has called
  * `updateTimeout()` for the whole budget. Look at the base's own handler
- * (`qb/src/qb/io/async/io.h:337`):
+ * (`qb/src/qb/io/async/io.h:501-567`), its bookkeeping left out:
  *
- *     const ev_tstamp after = _last_activity == 0. ? 0. : _last_activity - ev_clock_now() + _timeout;
- *     if (after <= 0.)  Derived.on(event);          // the budget really elapsed (0: no activity ever recorded)
+ *     ev_tstamp after = 0.;                         // no activity recorded: the fire IS the timeout
+ *     if (_last_activity != 0.)
+ *         after = _last_activity - ev_clock_now() + _timeout;
+ *     if (after <= 0.)  Derived.on(event);          // the budget really elapsed
  *     else            { _async_event.set(after); _async_event.start(); }   // still busy: wait more
  *
  * So while activity keeps arriving the watcher keeps rescheduling ITSELF and your handler is never
