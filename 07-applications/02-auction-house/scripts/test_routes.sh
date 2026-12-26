@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Test script for Auction House API
+# Test script for Auction House API. Exits 1 when a check fails or when fewer than MIN_CHECKS ran.
 # Usage: ./test_routes.sh [host:port]
 
 BASE="${1:-http://localhost:8080}"
 SEP="────────────────────────────────────────────"
 CURL="curl -s --max-time 5 --no-location"
+MIN_CHECKS=14
 
 pass=0
 fail=0
@@ -189,11 +190,16 @@ echo ""
 echo "$SEP"
 echo ""
 total=$((pass + fail))
-if [ $fail -eq 0 ]; then
+status=1
+if [ $total -lt $MIN_CHECKS ]; then
+    echo "  ⚠ Only $total checks ran, $MIN_CHECKS expected: $pass passed | $fail failed"
+elif [ $fail -eq 0 ]; then
     echo "  ✅ All $total tests passed"
+    status=0
 else
     echo "  ⚠ Results: $pass passed | $fail failed"
 fi
 echo ""
 echo "$SEP"
 echo ""
+exit $status

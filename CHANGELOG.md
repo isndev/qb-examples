@@ -21,6 +21,8 @@ plumbing do not qualify.
 
 ### Changed
 
+- **The auction house's route script fails when a check does (Huly QB-1284).** `test_routes.sh` ended with 0 whatever it
+  had found. It exits 1 when a check fails, or when fewer checks ran than it holds.
 - **The example protocols declare their `onMessage()` without `noexcept` (Huly QB-1283).** qb-io's
   `IProtocol::onMessage()` is no longer `noexcept`: what a handler throws through it ends the session with
   `disconnect_reason::handler_error`, logged, where a throw terminated the process. The seven overrides of
