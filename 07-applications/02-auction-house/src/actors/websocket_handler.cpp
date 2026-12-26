@@ -105,11 +105,13 @@ WebSocketHandler::upgrade_connection(qb::io::tcp::socket &&sock, const qb::http:
             *ws_session << response; // 101 Switching Protocols
             return true;
         }
+        // Refused: switch_protocol() left a 400 in the response. The client reads why, then the session closes.
+        *ws_session << response;
+        ws_session->close_after_deliver();
     } catch (...) {
         ws_session->disconnect();
         throw;
     }
-    ws_session->disconnect();
     return false;
 }
 

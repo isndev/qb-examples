@@ -640,9 +640,11 @@ public:
             qb::io::cout() << "[WS] WebSocket protocol switch successful" << std::endl;
             qb::io::cout() << "[WS] User connected. Total WebSocket users: " << _connected_users << std::endl;
         } else {
-            // The handshake failed (e.g., it wasn't a valid WebSocket request).
-            qb::io::cerr() << "[WS] WebSocket handshake failed, disconnecting." << std::endl;
-            chat_session->disconnect();
+            // The handshake failed (e.g., it wasn't a valid WebSocket request): the response holds the
+            // refusal now, a 400. Send it, then close once it is delivered, so that the client reads why.
+            qb::io::cerr() << "[WS] WebSocket handshake refused: " << event.data->response.status().code() << std::endl;
+            *chat_session << event.data->response;
+            chat_session->close_after_deliver();
         }
     }
 

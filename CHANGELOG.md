@@ -21,6 +21,10 @@ plumbing do not qualify.
 
 ### Changed
 
+- **A refused WebSocket upgrade is answered (Huly QB-1284).** The chat server, the task manager and the auction house
+  called `disconnect()` when `switch_protocol()` refused the handshake, and the client read a closed connection. They
+  send the `400 Bad Request` it leaves in the response, then end the session with `close_after_deliver()`: what to copy
+  wherever a program hands an HTTP socket to a WebSocket session itself.
 - **The auction house's route script fails when a check does (Huly QB-1284).** `test_routes.sh` ended with 0 whatever it
   had found. It exits 1 when a check fails, or when fewer checks ran than it holds.
 - **The example protocols declare their `onMessage()` without `noexcept` (Huly QB-1283).** qb-io's

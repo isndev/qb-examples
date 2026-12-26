@@ -124,8 +124,9 @@ public:
             chat_session->mark_connected(); // only accepted handshakes can decrement later
             ++_connected_users;
         } else {
-            // Handshake failed (e.g., not a valid WebSocket request).
-            chat_session->disconnect();
+            // Handshake refused: the response holds a 400 now. Send it, close once it is delivered.
+            *chat_session << event.data->response;
+            chat_session->close_after_deliver();
         }
     }
 };
@@ -133,7 +134,9 @@ public:
 
 `mark_connected()` records the accepted handshake on the session. Its disconnect hook
 decrements the counter only once for that accepted session; a failed upgrade does not
-count as a connected user.
+count as a connected user. A refused handshake is answered: `switch_protocol` leaves a `400 Bad Request`
+in the response, and `close_after_deliver()` ends the session once it is written -- `disconnect()` there
+would close with the answer unsent.
 
 ### 3. `ChatSession`: The Individual Connection Handler
 
@@ -338,7 +341,7 @@ cmake --build --preset release --target qb-example-modules-ws-chat-client
 
 No `--static-root` is needed: the build stages `resources/chat/` next to the binary and the server
 resolves its default `./resources/chat` against the executable's own directory
-(`qb::io::sys::resolve_resource`, `01-chat-server.cpp:777`), so it runs from any working directory.
+(`qb::io::sys::resolve_resource`, `01-chat-server.cpp:779`), so it runs from any working directory.
 An explicit `--static-root` is honoured and resolved the same way.
 
 * **Web Chat**: `http://localhost:8080/`

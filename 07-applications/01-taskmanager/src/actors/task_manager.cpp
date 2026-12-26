@@ -337,8 +337,8 @@ TaskManager::handle_ws_upgrade(ctx_t ctx) {
             co_return;
         }
         if (!_ws_handler.upgrade_connection(std::move(transport), request, ctx->response())) {
-            // The WS handler disconnects a rejected session (or registration
-            // closes the socket). Also close an unconsumed transport.
+            // The WS session answers a refused handshake and closes once the answer is
+            // delivered (or registration closes the socket). Also close an unconsumed transport.
             transport.close();
             qb::io::cerr() << "[TaskManager] WS upgrade failed after handoff\n";
         }

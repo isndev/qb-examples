@@ -7,7 +7,7 @@ set -uo pipefail
 BASE="${1:-http://localhost:8080}"
 SEP="────────────────────────────────────────────"
 CURL=(curl -sS --max-time 5 --no-location)
-MIN_CHECKS=31
+MIN_CHECKS=32
 
 pass=0
 fail=0
@@ -176,6 +176,14 @@ request --allow-ws-timeout --max-time 2 "$BASE/ws" \
     -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" \
     -H "Sec-WebSocket-Version: 13"
 expect_code "GET /ws upgrade" 101
+
+# A key that is not 16 bytes of base64 is refused by the WebSocket protocol, after the socket left HTTP.
+request --max-time 2 "$BASE/ws" \
+    -H "Upgrade: websocket" \
+    -H "Connection: Upgrade" \
+    -H "Sec-WebSocket-Key: not-a-key" \
+    -H "Sec-WebSocket-Version: 13"
+expect_code "GET /ws with a malformed key" 400
 
 echo "$SEP"
 total=$((pass + fail))

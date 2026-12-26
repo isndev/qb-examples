@@ -111,8 +111,8 @@ WebSocketHandler::on(WsSession &session) {
 /**
  * Performs the HTTP → WebSocket protocol upgrade on the extracted socket:
  * register the socket as a WsSession, run the WS handshake (filling the 101
- * response), and write it on the wire. On a bad handshake the session is
- * disconnected to release the fd.
+ * response), and write it on the wire. On a bad handshake the response is a 400:
+ * it is written too, and the session closes once it is delivered.
  */
 bool
 WebSocketHandler::upgrade_connection(qb::io::tcp::socket &&sock, const qb::http::Request &request, qb::http::Response &response) {
@@ -128,13 +128,15 @@ WebSocketHandler::upgrade_connection(qb::io::tcp::socket &&sock, const qb::http:
             qb::io::cout() << "[WebSocketHandler] upgrade OK: " << ws_session->id() << '\n';
             return true;
         }
+        // Refused: switch_protocol() left a 400 in the response. The client reads why, then the session closes.
+        *ws_session << response;
+        ws_session->close_after_deliver();
     } catch (...) {
         ws_session->disconnect();
         throw;
     }
 
     qb::io::cerr() << "[WebSocketHandler] upgrade failed (bad handshake)\n";
-    ws_session->disconnect();
     return false;
 }
 

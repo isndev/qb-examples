@@ -197,8 +197,9 @@ Open browser: http://localhost:8080
 - `GET /ws` - WebSocket upgrade for real-time updates
 
 Incomplete handshake headers receive HTTP 400 before socket transfer. Once
-the socket leaves the HTTP pool, a rejected WebSocket handshake closes it;
-the HTTP context cannot send another response over that socket.
+the socket leaves the HTTP pool, the HTTP context cannot send a response over it:
+the WebSocket session does. A handshake the protocol refuses there (a malformed
+key) receives HTTP 400 too, and the session closes once it is delivered.
 
 ## 🔌 WebSocket Messages
 

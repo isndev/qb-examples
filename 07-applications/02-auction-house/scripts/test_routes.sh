@@ -5,7 +5,7 @@
 BASE="${1:-http://localhost:8080}"
 SEP="────────────────────────────────────────────"
 CURL="curl -s --max-time 5 --no-location"
-MIN_CHECKS=14
+MIN_CHECKS=15
 
 pass=0
 fail=0
@@ -184,6 +184,17 @@ r=$($CURL --max-time 2 -i "$BASE/ws" \
 code=$(echo "$r" | grep -m1 "^HTTP" | awk '{print $2}')
 echo "     $(echo "$r" | grep -E "^HTTP|^Upgrade:|^Connection:" | tr '\n' '  ')"
 check "/ws upgrade" "101" "$code" ""
+
+# A key that is not 16 bytes of base64 is refused by the WebSocket protocol, after the socket left HTTP.
+echo ""
+echo "▶ GET /ws  [malformed key → expect 400]"
+r=$($CURL --max-time 2 -i "$BASE/ws" \
+    -H "Upgrade: websocket" \
+    -H "Connection: Upgrade" \
+    -H "Sec-WebSocket-Key: not-a-key" \
+    -H "Sec-WebSocket-Version: 13" 2>&1)
+code=$(echo "$r" | grep -m1 "^HTTP" | awk '{print $2}')
+check "/ws with a malformed key" "400" "$code" ""
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""

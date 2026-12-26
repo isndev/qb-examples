@@ -107,11 +107,12 @@ GET /ws
       └─ suppress_response + extractSession     ← transfers TCP socket from HTTP pool
           └─ WebSocketHandler::upgrade_connection(socket, req, resp)
               └─ registerSession(socket)        ← WsSession created
-                  └─ switch_protocol<ws>()     ← WS handshake → 101 response
+                  └─ switch_protocol<ws>()     ← WS handshake → 101 response, or a 400
 ```
 
-Once the socket leaves the HTTP pool, a rejected handshake closes that socket;
-the HTTP context cannot send another response over it.
+Once the socket leaves the HTTP pool, the HTTP context cannot send a response over it:
+the WebSocket session does. A handshake the protocol refuses there (a malformed key) is
+answered with the 400, and the session closes once it is delivered.
 
 ### Real-time event flow (after a mutation)
 
