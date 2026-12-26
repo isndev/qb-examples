@@ -163,9 +163,9 @@ public:
             bool every_event_taken = events->stream()->framing() != qb::http::stream_framing::buffered;
             for (int i = 0; i < 3; ++i, ++next) {
                 qb::http::sse::Event event{.name = "tick", .data = "{\"n\": " + std::to_string(next) + "}", .id = std::to_string(next)};
-                // send_async: written now; waits for the client to catch up when the stream asks for it;
-                // false once the client is gone or the stream ended -- the only thing left to do is stop.
-                if (!co_await events->send_async(event))
+                // send_async: writes the event, after a wait when the client has to catch up. Any other answer than
+                // `taken` here is a client gone or a stream ended -- the only thing left to do is stop.
+                if (const auto result = co_await events->send_async(event); result != decltype(result)::taken)
                     co_return;
                 co_await qb::io::async::sleep(150ms);
             }
