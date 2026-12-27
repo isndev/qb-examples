@@ -32,8 +32,9 @@
  * THREE THINGS THE HANDLER OWNS
  * -----------------------------
  * 1. The pieces: `send()` writes an event now and tells you whether it went (`taken`), must wait for
- *    the client to catch up (`wait`), or cannot go because the client left (`closed`). A coroutine
- *    handler writes `co_await events->send_async(event)` instead and gets the waiting for free.
+ *    the client to catch up (`wait`), cannot fit however long you wait (`too_large`), or cannot go
+ *    because the stream is over or the client left (`closed`). A coroutine handler writes
+ *    `co_await events->send_async(event)` instead: it waits by itself, and returns one of the others.
  * 2. The end: `events->end()` closes the message and completes the context. Until then the context
  *    is the stream's: `ctx->complete()` is ignored, so the handler may hand the stream to a timer
  *    chain or a subscription and return. Dropping the handle before `end()` aborts the response.
