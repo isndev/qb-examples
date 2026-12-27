@@ -1,7 +1,7 @@
 /**
  * @file examples/06-modules/http/14-streaming-and-cookies.cpp
  * @tier 06-modules
- * @teaches The parts of an HTTP message the other thirteen programs never touch: chunked framing
+ * @teaches The parts of an HTTP message the routing programs do not touch: chunked framing
  *          and the `Chunk` builder, cookies with their attributes and a `CookieJar`, a url-encoded
  *          `Form`, a multipart body you BUILD rather than parse, `Body::compress`, and the HTTP
  *          date helpers that make a conditional GET answer 304.

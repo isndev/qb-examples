@@ -1307,7 +1307,7 @@ can disagree.
 - **`03-coroutines/05-combinators.cpp`** — 11 capabilities
   - The five ways to combine awaitables — wait for ALL of them, wait for the FIRST, and bound one with a timeout or a deadline — plus the one property that decides which you should reach for: what happens to the branches that LOSE.
 - **`03-coroutines/06-cancellation.cpp`** — 20 capabilities
-  - Why an actor may be killed while its coroutines are parked and nothing leaks: the per-actor cancellation scope, the four awaits that respect it, the destructors that still run — and the await that does NOT respect it, which is the whole reason `ctx.sleep` exists next to `qb::io::async::sleep`.
+  - Why an actor may be killed while its coroutines are parked and nothing leaks: the per-actor cancellation scope, the awaits that respect it, the destructors that still run — and the await that does NOT respect it, which is the whole reason `ctx.sleep` exists next to `qb::io::async::sleep`.
 - **`03-coroutines/07-structured-concurrency.cpp`** — 20 capabilities
   - A scope OWNS the coroutines you spawn into it: it is where you join them, and its destructor is the one place that decides what happens to the ones still running. The three named policies differ only there — and only one of them does anything a worker can feel, which this program measures instead of asserting.
 - **`03-coroutines/08-bounded-fan-out.cpp`** — 11 capabilities
@@ -1396,7 +1396,7 @@ can disagree.
 - **`06-modules/http/13-http3.cpp`** — 11 capabilities
   - One server on two transports: HTTP/2 over TCP and HTTP/3 over QUIC behind a single dual-stack object, with Alt-Svc advertising the upgrade.
 - **`06-modules/http/14-streaming-and-cookies.cpp`** — 36 capabilities
-  - The parts of an HTTP message the other thirteen programs never touch: chunked framing and the `Chunk` builder, cookies with their attributes and a `CookieJar`, a url-encoded `Form`, a multipart body you BUILD rather than parse, `Body::compress`, and the HTTP date helpers that make a conditional GET answer 304.
+  - The parts of an HTTP message the routing programs do not touch: chunked framing and the `Chunk` builder, cookies with their attributes and a `CookieJar`, a url-encoded `Form`, a multipart body you BUILD rather than parse, `Body::compress`, and the HTTP date helpers that make a conditional GET answer 304.
 - **`06-modules/http/15-http2-and-http3-clients.cpp`** — 29 capabilities
   - The two clients this corpus documented and never used: qb::http2::Client and qb::http3::Client. The API is the SAME as http1::Client — make_client, connect, push_request, push_requests, get_stats — so the file is really about the one thing that differs, MULTIPLEXING, measured here against an HTTP/1.1 client doing identical work on the same event loop; plus the rules both clients enforce that http1 does not.
 - **`06-modules/http/16-sse.cpp`** — 19 capabilities

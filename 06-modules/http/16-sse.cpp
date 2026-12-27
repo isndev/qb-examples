@@ -13,7 +13,7 @@
  * @prerequisites 06-modules/http/09-coroutine-handlers, 06-modules/http/14-streaming-and-cookies
  * @expect "[sse] event stream served on http://127.0.0.1:18085/events (curl -N to watch it)"
  * @expect "[sse] /events streamed 4 events 150 ms apart, each taken by the session as it was sent, then ended"
- * @expect "[client] 3 events received, last id 3"
+ * @expect "[client] 4 events received, last id 3"
  * @expect "[client] reconnected with Last-Event-ID: 3 -> the stream resumed at event 4"
  * @expect "[client] heartbeat comment lines arrived between the events (every 100 ms here; 15 s is a production value)"
  * @expect "=== sse up: Ctrl+C to stop ==="
@@ -203,7 +203,7 @@ public:
             const auto got = parse_events(first.response.body().template as<std::string_view>());
             // Gated on the measurement: three ticks and the batch-end event, the last id the third tick's.
             if (got.count == 4 && got.last_id == "3")
-                std::cout << "[client] 3 events received, last id 3" << std::endl;
+                std::cout << "[client] 4 events received, last id 3" << std::endl;
             else
                 std::cout << "[client] UNEXPECTED: " << got.count << " events received, last id " << got.last_id << std::endl;
 

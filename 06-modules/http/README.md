@@ -11,10 +11,10 @@ cmake --preset release
 cmake --build --preset release --target qb-example-modules-http-hello-server
 ```
 
-Three of the sixteen declare `REQUIRES ssl` (`07-auth-jwt`, `11-https`, `12-http2`) and are **not
-created at all** in an SSL-off build. `13-http3` is deliberately not gated that way — "nghttp3 is
-present" is not something the `REQUIRES` vocabulary (`ssl` / `quic` / `compression`) can express, so
-it guards itself with `#ifdef QBM_HTTP_HAS_HTTP3`.
+Four of the sixteen declare `REQUIRES ssl` (`07-auth-jwt`, `11-https`, `12-http2`,
+`15-http2-and-http3-clients`) and are **not created at all** in an SSL-off build. `13-http3` is
+created only when qbm-http has HTTP/3 (`AVAILABLE ... REQUIRES http3`). `15` guards its HTTP/3 third
+in the source with `#ifdef QBM_HTTP_HAS_HTTP3`.
 
 ## Running the Examples
 
@@ -328,9 +328,8 @@ The `resources` directory contains static assets used by some examples.
 
 ### 14. Streaming and Cookies (`14-streaming-and-cookies.cpp`) — **new**
 
-* **Purpose**: the message-level surface the other thirteen never touch. Every other HTTP example here
-  is about ROUTING or about the CONNECTION; these six subjects are about what is in the bytes, and each
-  of them had zero demonstrators.
+* **Purpose**: the message-level surface the routing and connection programs do not touch. These six
+  subjects are about what is in the bytes, and each of them had zero demonstrators.
 * **API**: `qb::http::Chunk` + `Body::add_chunk`/`add_final_chunk`; `qb::http::Cookie` /`CookieJar` /
   `SameSite` / `parse_set_cookie` / `Response::add_cookie` / `Request::cookie_value`;
   `qb::http::Form` (a MULTI-map: `get()` returns a vector, `get_first()` is the common case);

@@ -24,6 +24,7 @@
 #     07-applications/01-taskmanager/    ->  qb-example-applications-taskmanager
 #     07-applications/02-auction-house/  ->  qb-example-applications-auction-house
 #     07-applications/03-market-data-hub/->  qb-example-applications-market-data-hub
+#     07-applications/04-observability/  ->  qb-example-applications-observability
 #
 # 03-market-data-hub is the one this tier most needed: the other two are HTTP + Postgres +
 # Redis CRUD services, so a corpus that stopped before it said qb is a web framework. It

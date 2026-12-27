@@ -29,8 +29,8 @@
  * ---------------------------------
  * A stream socket delivers BYTES, not messages: two `write()`s can arrive as one `read()`, and one
  * `write()` can arrive as five. So every protocol needs a rule saying where a message ends, and
- * writing that rule by hand is where the corpus's largest single file came from — 745 lines of
- * hand-written parser in `02-io/05-custom-protocol.cpp`, most of it re-deriving `base.h`:
+ * writing that rule by hand is where the corpus's largest single file came from:
+ * `02-io/05-custom-protocol.cpp`, whose parser writes by hand much of what `base.h` supplies:
  *
  *   `base::byte_terminated<IO, C>`      end at the next `C`.        `\0`, `\n`, `|`, …
  *   `base::bytes_terminated<IO, Trait>` end at the next SEQUENCE.   `\r\n`, `\r\n\r\n`, …
@@ -38,7 +38,7 @@
  *
  * Each supplies `getMessageSize()` — the framing — and nothing else. You supply `onMessage()`, the
  * MEANING: three lines handing the bytes to your handler as whatever type your program wants. That
- * split is why the three custom protocols below are eight lines each, and `qb/io/protocol/text.h`
+ * split is why the three custom protocols below are so short, and `qb/io/protocol/text.h`
  * and `json.h` are the same two halves pre-written — `text::command` is `byte_terminated<'\n'>`
  * yielding a `std::string`, `text::binary8/16/32` are `size_as_header` yielding a pointer and a
  * length, `json` is `byte_terminated<'\0'>` yielding a parsed document, and `json_packed` frames each

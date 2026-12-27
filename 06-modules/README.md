@@ -9,20 +9,22 @@ Each subdirectory listed below contains a set of examples for a particular QB Mo
 
 ## Available QB Module Examples
 
-### 1. HTTP Module (`./http/`) — 15 programs
+### 1. HTTP Module (`./http/`) — 16 programs
 
 * **Focus**: HTTP/1.1, HTTP/2 and HTTP/3 servers plus the persistent client.
 * **Content**: `01-hello-server`, `02-routing`, `03-controllers`, `04-middleware`, `05-rest-api-json`,
   `06-validation`, `07-auth-jwt`, `08-static-files`, `09-coroutine-handlers`, `10-client`, `11-https`,
   `12-http2`, `13-http3` (one dual-stack server on TCP **and** QUIC), `14-streaming-and-cookies`
-  (chunked framing, SSE, cookies and the `CookieJar`, forms and multipart, HTTP dates and
-  conditional `304`s) and `15-http2-and-http3-clients` — the CLIENT side of 12 and 13, which had no
+  (chunked framing, cookies and the `CookieJar`, forms and multipart, HTTP dates and
+  conditional `304`s), `15-http2-and-http3-clients` — the CLIENT side of 12 and 13, which had no
   demonstrator at all: `qb::http2::Client` and `qb::http3::Client` beside `qb::http1::Client`, with
   the same four-request batch run over all three and the elapsed times printed, because
-  multiplexing is the only thing that differs and it is a number rather than a claim.
-* **Gated**: `07`, `11`, `12` and `15` declare `REQUIRES ssl`; `13` guards itself with
-  `#ifdef QBM_HTTP_HAS_HTTP3` because "nghttp3 is present" is not a condition the `REQUIRES`
-  vocabulary can express, and `15`'s HTTP/3 third does the same.
+  multiplexing is the only thing that differs and it is a number rather than a claim — and `16-sse`,
+  a `text/event-stream` route written with `ctx->begin_sse()`, its heartbeat, and a client that
+  resumes with `Last-Event-ID`.
+* **Gated**: `07`, `11`, `12` and `15` declare `REQUIRES ssl`; `13` is built only when qbm-http has
+  HTTP/3 (`AVAILABLE ... REQUIRES http3`), and `15` guards its HTTP/3 third in the source with
+  `#ifdef QBM_HTTP_HAS_HTTP3`.
 * [**View HTTP Module Examples &raquo;**](./http/README.md)
 
 ### 2. WebSocket Examples (`./ws/`) — 4 programs

@@ -2,7 +2,7 @@
  * @file examples/03-coroutines/06-cancellation.cpp
  * @tier 03-coroutines
  * @teaches Why an actor may be killed while its coroutines are parked and nothing leaks: the
- *          per-actor cancellation scope, the four awaits that respect it, the destructors that
+ *          per-actor cancellation scope, the awaits that respect it, the destructors that
  *          still run — and the await that does NOT respect it, which is the whole reason
  *          `ctx.sleep` exists next to `qb::io::async::sleep`.
  * @demonstrates qb::ScopedCoroContext, ctx.sleep, ctx.cancellation_point, ctx.until_cancelled,
@@ -37,13 +37,15 @@
  * thrown `cancelled_error` and UNWINDS NORMALLY. Destructors run. `catch` blocks run. This
  * program watches that happen with a counter rather than asserting it in prose.
  *
- * THE FOUR AWAITS THAT RESPECT THE SCOPE — and they are the only four
- * -------------------------------------------------------------------
+ * THE AWAITS OF `ctx`, WHICH ALL RESPECT THE SCOPE
+ * ------------------------------------------------
  *   ctx.sleep(d)              a timer that wakes early when the scope is cancelled
  *   ctx.cancellation_point()  yield to the scheduler, then throw if cancelled — for a loop
  *                             that computes rather than waits
  *   ctx.until_cancelled()     park with no timer at all until the scope is cancelled
  *   ctx.cancellable(task)     wrap somebody ELSE's task<T> so the scope reaches it
+ *   ctx.offload(fn, args...)  run a blocking call on the pool; the wait ends with the actor, the
+ *                             call does not (15-offloading-blocking-work)
  *
  * `ctx.token()` is the token itself — hand it to any qb-io primitive that takes one, which
  * is what section 6 does. `ctx.cancelled()` polls it. `child_token()` derives a token that

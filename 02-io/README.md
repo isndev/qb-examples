@@ -152,7 +152,8 @@ The executables land in `build/presets/<preset>/examples/02-io/`.
   The client sends `HELLO`, then echoes whatever you type. `quit` drains earlier replies
   before exit; EOF ends input. A peer disconnect also wakes a partial console line before
   joining the input worker. The server stops on Enter or a signal;
-  EOF alone leaves its network service running. While a HELLO or echo response is pending,
+  EOF alone leaves its network service running (on macOS, start it with a closed pipe rather than
+  `</dev/null`, which `poll()` refuses there). While a HELLO or echo response is pending,
   the client bounds each I/O wait with `listener::run_once_for(10ms)` so its callback deadline
   is checked even when a silent peer keeps the socket open and Linux timerfd is enabled.
   An unanswered HELLO expires after five seconds and makes client mode exit nonzero.
@@ -169,8 +170,8 @@ The executables land in `build/presets/<preset>/examples/02-io/`.
   what supplies them. (`text::command` is deliberately not a seventh: it is the first of those with
   a different delimiter, and `03-tcp.cpp` already runs it end to end.)
 * **Details**: the three archetypes in `qb/io/protocol/base.h` supply `getMessageSize()` (the
-  framing) and nothing else; you supply `onMessage()` (the meaning), which is why the two custom
-  protocols here are eight lines each. `qb::protocol::text` and `qb::protocol::json` are the
+  framing) and nothing else; you supply `onMessage()` (the meaning), which is why the three custom
+  protocols here are so short. `qb::protocol::text` and `qb::protocol::json` are the
   ready-made pairings of the same two halves. `Header()` writes the length prefix — including the
   `htons`/`htonl` — so nothing in this file spells out an endian swap. Framing is also a **bound**:
   an empty record and a 600-deep JSON payload are both refused with `not_ok()`, which disposes the
