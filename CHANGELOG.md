@@ -19,6 +19,12 @@ plumbing do not qualify.
   does not run answers `unreachable` at once -- no `Spawner` there to ask, so nothing is sent and nothing is waited
   for. Each verdict line prints only when its measurement holds; the program exits 0.
 
+- **`06-modules/http/16-sse` -- Server-Sent Events over a response stream (Huly QB-86).** One coroutine route serves a
+  `text/event-stream` with `begin_sse()`: it writes each event as it happens, keeps the connection alive with a
+  heartbeat comment, ends the stream, and starts again after the `Last-Event-ID` a client sends. A client in the same
+  process reads the events back with `qb::http::GET`, then reconnects and resumes at the next one. The program serves
+  `http://127.0.0.1:18085/events` until Ctrl+C: watch it with `curl -N`.
+
 ### Changed
 
 - **A refused WebSocket upgrade is answered (Huly QB-1284).** The chat server, the task manager and the auction house
