@@ -235,8 +235,6 @@ run_data_types(bool &running, bool &ok) {
     (void) co_await redis.sadd(K_SET_B, "async", "sql", "redis");
     auto members = co_await redis.smembers(K_SET_A);
 
-    // `count(...)`, not `contains(...)`: qb::unordered_set is the vendored ska flat hash set and
-    // it predates the C++20 member, so `contains` does not compile. Measured, not assumed.
     const bool set_ok =
         added.ok() && added.result() == 3 && members.ok() && members.result().size() == 3 && members.result().count("actors") == 1;
     qb::io::cout() << (set_ok ? "[set] SMEMBERS came back as an unordered_set: no duplicates, no order, membership\n"

@@ -8,11 +8,11 @@ Redis client functionality integrated with the QB C++ Actor Framework.
 - **A running Redis server instance — all fifteen need one.** `dev/agent/run-examples.py` records
   `needs = redis` for every target here and reports a SKIP, never a pass, when nothing answers.
 - The QB Framework, including `qb-core`, `qb-io`, and `qbm-redis`, must be built.
-- Nine define `#define REDIS_URI {"tcp://localhost:6379"}` near the top of the `.cpp`;
+- Seven define `#define REDIS_URI {"tcp://localhost:6379"}` near the top of the `.cpp`;
   edit it if your server is elsewhere. `06-streams` uses a string macro, `03-coroutines-and-pipelining`
   spells the URI inline, and `09-reliability` and `11-callbacks-and-consumers` use named constants.
-  `12-cardinality-and-bitmaps` accepts `QB_EXAMPLE_REDIS_URI` for an isolated server and otherwise
-  uses `tcp://localhost:6379`.
+  `08-sorted-sets-and-ttl`, `10-cache-actor`, `12-cardinality-and-bitmaps` and `15-locks` accept
+  `QB_EXAMPLE_REDIS_URI` for an isolated server and otherwise use `tcp://localhost:6379`.
 
 ## Building the Examples
 
@@ -63,8 +63,6 @@ cost depends on what a previous run left behind cannot be judged by a timeout.
   file, and `hkeys`, `hvals`, `lindex`, `lset` and `blpop` were added when the two pre-3.0 programs
   were retired: they were the five commands the merge had left described in prose and demonstrated
   by no file.
-* **One measured gotcha**: `qb::unordered_set` is the vendored ska flat hash set and predates C++20's
-  `contains` — use `count(k) == 1`.
 * **Run**: `./build/presets/release/examples/06-modules/redis/qb-example-modules-redis-data-types`
 
 ---
@@ -198,8 +196,8 @@ a genuine parse error, and how to read a heterogeneous batch through `raw()`.
   member and returns an error; a failed or ambiguous reply does not admit the request. If cleanup
   is also denied, an entry may remain. One EVAL
   is one round trip and sends the script body each time. The script uses one declared key, so its
-  operations stay in one Cluster slot; the client must connect to the owning node because the
-  qbm-redis client does not follow `MOVED` or `ASK` redirects.
+  operations stay in one Cluster slot. A plain client does not follow `MOVED` or `ASK`: connect it to
+  the owning node, or issue the command through `redis.following_redirects(nodes)`, which does.
 * **Run**: `./build/presets/release/examples/06-modules/redis/qb-example-modules-redis-sorted-sets-and-ttl`
 
 ---
@@ -362,7 +360,7 @@ These examples provide a practical starting point for leveraging Redis with the 
 * **Tokens**: each owner gets 128 unpredictable bits from `qb::crypto::generate_random_bytes`,
   encoded as hex. This binary declares `REQUIRES ssl` because the generator uses OpenSSL, even
   when the Redis connection is plain TCP.
-* **Scope**: one Redis node. The client does not route Cluster `MOVED`/`ASK`, and this lease has
+* **Scope**: one Redis node. The program does not use `following_redirects()`, and this lease has
   no fencing token for an external resource. An expired owner must stop acting; workloads that
   cannot tolerate overlap require fencing at that resource. The rate limiter is already the
   atomic EVAL in `08-sorted-sets-and-ttl`, so this lesson does not repeat it.

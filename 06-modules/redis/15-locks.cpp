@@ -21,7 +21,7 @@
  *
  * SET NX PX is one atomic acquisition. Renew and release are Lua scripts because GET followed by
  * PEXPIRE or DEL as separate commands would race a lease expiry and a new owner. Lua acts on one
- * declared key; the qbm client does not route MOVED/ASK, so this example is for one Redis node,
+ * declared key; a plain client does not follow MOVED/ASK, so this example is for one Redis node,
  * not a distributed Redlock or Cluster service. The lease does not fence stale work: an expired
  * owner must stop acting, and external resources need a fencing protocol if overlap is unsafe.
  * No owner can guarantee cleanup after a process crash; the positive TTL bounds that case.

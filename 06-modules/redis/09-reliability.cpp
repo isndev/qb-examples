@@ -175,7 +175,7 @@ run_reliability(bool &ok) {
         co_return;
     }
     qb::io::cout() << "[connect] the same call against a live server succeeds on the first attempt: there is\n"
-                      "          no separate 'retrying' API to remember — connect_with_retry IS the connect\n\n";
+                      "          no separate API for retrying a CONNECT: connect_with_retry IS the connect\n\n";
     (void) co_await redis.del(K_QUEUE);
 
     // -----------------------------------------------------------------------------------

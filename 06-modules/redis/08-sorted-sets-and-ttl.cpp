@@ -46,8 +46,8 @@
  * (TIME, purge, count, add, expiry); a quota refusal runs the first three. A rollback adds ZREM.
  * EVAL sends its script body on every call. A hot production path could cache its SHA and handle
  * NOSCRIPT after restart or failover.
- * The script declares just KEYS[1], so Cluster slot rules are satisfied. The qbm-redis client
- * does not follow MOVED/ASK; a Cluster caller must reach the key's owning node.
+ * The script declares just KEYS[1], so Cluster slot rules are satisfied. A plain client does not
+ * follow MOVED/ASK: reach the key's owning node, or go through redis.following_redirects(nodes).
  *
  * EXPIRY HAS ONE RULE PEOPLE GET WRONG
  * ------------------------------------
