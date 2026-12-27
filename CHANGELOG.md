@@ -52,6 +52,13 @@ plumbing do not qualify.
   `common/CancelableLineSource.h` took the refusal for a failed console: the custom-protocol, chat and broker servers
   stopped. It reads the descriptor now, and `/dev/null` tells its end, which leaves the service running.
 
+### Fixed
+
+- **The chat and pub/sub clients end their connection with the I/O object's `disconnect()` (Huly QB-1443).** Their
+  `ClientActor::disconnect()` called `transport().close()`, which closes the socket and tells the object nothing: called
+  from outside its handlers, `on(disconnected)` never ran and the client still said it was connected. What to copy: a
+  method of your own named `disconnect()` hides the object's, so name the base to reach it.
+
 ## [3.3.0] - 2026-10-26
 
 ### Added
