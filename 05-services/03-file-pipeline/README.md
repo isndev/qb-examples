@@ -46,7 +46,7 @@ A `ClientActor` asks for files to be written and read back. It never touches a f
   (`qb/src/qb/io/async/io.h:1833-1835`). The `open`/`read`/`write` therefore run on the worker's own VirtualCore thread,
   inside the event handler, exactly as if the lambda had been inlined. The parallelism in this example is real, but it
   comes from having **four worker actors on three cores**, not from the callback. To actually defer to the next loop
-  turn you would use `qb::io::async::defer(fn)` (`qb/src/qb/io/async/listener.h:2440-2444`); to run after a delay,
+  turn you would use `qb::io::async::defer(fn)` (`qb/src/qb/io/async/listener.h:2527-2531`); to run after a delay,
   `qb::io::async::callback(fn, duration)`.
 
 > **`ClientActor`'s two delays are coroutines, not timers — and that is the point.**
@@ -65,8 +65,8 @@ A `ClientActor` asks for files to be written and read back. It never touches a f
 > }
 > ```
 >
-> `spawn` is `qb/src/qb/core/Actor.h:1538-1539`; `Actor::kill()` cancels its scope at
-> `qb/src/qb/core/Actor.cpp:827-848`. Never capture `this` in the coroutine — the work moves into
+> `spawn` is `qb/src/qb/core/Actor.h:1550-1551`; `Actor::kill()` cancels its scope at
+> `qb/src/qb/core/Actor.cpp:822-843`. Never capture `this` in the coroutine — the work moves into
 > `on(StartTestsTick&)` (`main.cpp:185-188`) / `on(ShutdownTick&)` (`main.cpp:190-194`), which only run on a live
 > actor. Note the contrast with the workers
 > above: their `callback(fn)` is the one-argument overload and runs inline, so capturing `this` there is fine.
