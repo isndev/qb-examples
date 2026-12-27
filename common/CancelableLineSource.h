@@ -696,11 +696,14 @@ private:
                 if (fds[1].revents != 0) {
                     return;
                 }
-                if ((fds[0].revents & POLLNVAL) != 0) {
+                // POLLNVAL: the descriptor is closed, or it is a device, which macOS's poll() refuses, /dev/null
+                // included. The read below tells the one from the other. Not of a terminal: that read could not be
+                // interrupted.
+                if ((fds[0].revents & POLLNVAL) != 0 && ::isatty(STDIN_FILENO) != 0) {
                     publish_terminal(Terminal::error);
                     return;
                 }
-                if ((fds[0].revents & (POLLIN | POLLHUP | POLLERR)) == 0) {
+                if ((fds[0].revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL)) == 0) {
                     continue;
                 }
                 auto const count = ::read(STDIN_FILENO, buffer.data(), buffer.size());

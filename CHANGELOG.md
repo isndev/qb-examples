@@ -42,6 +42,9 @@ plumbing do not qualify.
   as `ClientActor::connect()` does now. Six lessons (`02`, `03` and `04` of `03-coroutines`, `04`, `05` and `06` of
   `04-patterns`) measured elapsed time between two readings of `time()` or `ctx.time()`, a date that a step of the
   time of day moves. They read `qb::mono_now()` now.
+- **On macOS, a server started with `</dev/null` keeps serving (Huly QB-1401).** `poll()` refuses a device there, and
+  `common/CancelableLineSource.h` took the refusal for a failed console: the custom-protocol, chat and broker servers
+  stopped. It reads the descriptor now, and `/dev/null` tells its end, which leaves the service running.
 
 ## [3.3.0] - 2026-10-26
 
