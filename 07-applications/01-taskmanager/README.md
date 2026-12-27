@@ -273,7 +273,7 @@ co_await _redis.publish("tasks:events", event_json.dump()); // notify WS clients
 
 ## Build
 
-There is no opt-in flag. `examples/07-applications/CMakeLists.txt:43` adds this directory unconditionally, so the target exists in
+There is no opt-in flag. `examples/07-applications/CMakeLists.txt:44` adds this directory unconditionally, so the target exists in
 any configuration of the superproject (which force-enables `QB_BUILD_EXAMPLES`). Build it by name:
 
 ```bash
