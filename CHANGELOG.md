@@ -35,6 +35,13 @@ plumbing do not qualify.
   and they are what a reader copies. The WebSocket handlers of the task manager and the auction house declare an
   `on(WsSession&)` hook: a `registerSession()` that returns `nullptr` there is the session limit, or that hook having
   thrown (the session ended), and the message they print now says both -- it named the limit alone.
+- **Two shapes to correct in a program copied from these examples (Huly QB-1385).** The clients of
+  `05-services/01-tcp-chat` and `02-pubsub-broker` gave `qb::io::async::tcp::connect` a callback that captured `this`.
+  The connector belongs to the event loop: when the actor is killed during the attempt, the callback runs on an actor
+  that is gone. Await `connect` in a `spawn`ed coroutine that holds values only, and send the outcome back as an event,
+  as `ClientActor::connect()` does now. Six lessons (`02`, `03` and `04` of `03-coroutines`, `04`, `05` and `06` of
+  `04-patterns`) measured elapsed time between two readings of `time()` or `ctx.time()`, a date that a step of the
+  time of day moves. They read `qb::mono_now()` now.
 
 ## [3.3.0] - 2026-10-26
 
