@@ -11,9 +11,10 @@
  *
  * ## Dependency note
  * HttpSession's base class (`qb::http::use<HttpSession>::session<TaskManager>`)
- * stores a `TaskManager&`.  A forward declaration is sufficient here; the
- * complete TaskManager type is required only in translation units that
- * instantiate the base-class methods (i.e. task_manager.cpp).
+ * stores a `TaskManager&`.  A forward declaration is enough to write the class
+ * here, not to compile it: its constructor calls the base's, which needs
+ * TaskManager complete before the end of the translation unit.  Include
+ * task_manager.h, which defines TaskManager right after this header.
  */
 #pragma once
 

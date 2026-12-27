@@ -173,17 +173,29 @@ POST /tasks
 
 ```cpp
 // http_session.h
-class TaskManager;   // forward declaration – complete type not needed here
+class TaskManager;   // forward declaration – task_manager.h completes it
 
 class HttpSession : public qb::http::use<HttpSession>::session<TaskManager> {
 public:
-    explicit HttpSession(TaskManager &mgr) : session(mgr) {}
+    explicit HttpSession(TaskManager &mgr)
+        : session(mgr) {}
+};
+
+// task_manager.h
+#include "actors/http_session.h"
+
+class TaskManager
+    : public qb::Actor
+    , public qb::http::use<TaskManager>::io_handler<HttpSession> {
+    // ...
 };
 ```
 
-The base class stores `TaskManager&` (reference, not value). A forward
-declaration is sufficient; the complete type is only required in `.cpp` files
-that call methods on `TaskManager`.
+The base class stores `TaskManager&` (reference, not value), so a forward
+declaration is enough to write `HttpSession`. It is not enough to compile it:
+the constructor calls the base's, which needs `TaskManager` complete before the
+end of the translation unit. Include `task_manager.h`, which defines it right
+after; `http_session.h` alone is refused by the compiler.
 
 ### 2 – Inner component pattern
 
