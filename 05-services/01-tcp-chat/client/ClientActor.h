@@ -189,8 +189,8 @@ public:
      *
      * Shutdown sequence:
      * 1. Disables reconnection
-     * 2. Closes active connection
-     * 3. Updates internal state
+     * 2. Ends the active connection
+     * 3. Leaves the state to on(disconnected), called on the next pass of the loop
      */
     void disconnect();
 

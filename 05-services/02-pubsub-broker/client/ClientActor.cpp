@@ -302,15 +302,16 @@ ClientActor::sendPublish(const std::string &topic, const std::string &message) {
  *
  * Shutdown sequence:
  * 1. Disables reconnection
- * 2. Closes active connection
- * 3. State cleanup handled by disconnect event
+ * 2. Ends the active connection
+ * 3. State cleanup handled by the disconnected event
  */
 void
 ClientActor::disconnect() {
     _should_reconnect = false;
-    if (_connected) {
-        this->transport().close();
-    }
+    // The I/O object's own disconnect(), which this method hides: the object ends, and on(disconnected) is told.
+    // transport().close() called here would close the socket and tell the object nothing.
+    if (_connected)
+        qb::io::use<ClientActor>::tcp::client<>::disconnect();
 }
 
 /**
