@@ -35,6 +35,8 @@
 #include "../shared/Protocol.h"
 #include "../shared/Events.h"
 #include <atomic>
+#include <memory>
+#include <utility>
 
 /**
  * @brief Self-addressed wake-up: "the reconnect delay has elapsed, try again".
@@ -45,6 +47,16 @@
  * still there to receive it. Carries no payload: the whole message is "now".
  */
 struct ReconnectTickEvent : public qb::Event {};
+
+/**
+ * @brief Self-addressed: the outcome of a connection attempt, the connected socket or none.
+ */
+struct ConnectedEvent : public qb::Event {
+    std::shared_ptr<qb::io::tcp::socket> socket;
+
+    explicit ConnectedEvent(std::shared_ptr<qb::io::tcp::socket> connected)
+        : socket(std::move(connected)) {}
+};
 
 /**
  * @brief Core client actor managing network communication and message handling
@@ -133,6 +145,11 @@ public:
      * where the actor state is touched, because a handler only runs on a live actor.
      */
     void on(const ReconnectTickEvent &);
+
+    /**
+     * @brief Takes the outcome of a connection attempt: `onConnected()` or `onConnectionFailed()`
+     */
+    void on(const ConnectedEvent &);
 
     /**
      * @brief Processes user input events

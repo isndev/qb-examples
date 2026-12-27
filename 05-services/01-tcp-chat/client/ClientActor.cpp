@@ -49,15 +49,15 @@ ClientActor::ClientActor(std::string username, qb::ActorId input_actor, qb::io::
  * @brief Initializes the client actor system
  *
  * Setup sequence:
- * 1. Registers input event handler
+ * 1. Registers the event handlers
  * 2. Initiates server connection
- * 3. Prepares message processing
  */
 qb::io::async::task<bool>
 ClientActor::onInit() {
     qb::io::cout() << "ClientActor initialized with ID: " << id() << std::endl;
     registerEvent<ChatInputEvent>(*this);
     registerEvent<ReconnectTickEvent>(*this);
+    registerEvent<ConnectedEvent>(*this);
     connect();
     co_return true;
 }
@@ -158,25 +158,36 @@ ClientActor::scheduleReconnect() {
 /**
  * @brief Initiates server connection
  *
- * Connection process:
- * 1. Creates async connection request
- * 2. Sets connection timeout
- * 3. Routes to success/failure handlers
+ * WHY NOT `connect(uri, [this](qb::io::tcp::socket socket) { ... }, CONNECT_TIMEOUT)`. That overload
+ * hands the callback to a connector the event loop owns, NOT the actor. An actor killed during the
+ * attempt is destroyed at once; the callback still runs, up to CONNECT_TIMEOUT later, on what it was.
  *
- * Uses QB's async TCP connect system for non-blocking operation.
+ * The attempt is awaited in a coroutine instead. It holds values only, and its outcome comes back as
+ * a `ConnectedEvent`, which only a live actor receives.
  */
 void
 ClientActor::connect() {
-    qb::io::async::tcp::connect<qb::io::tcp::socket>(
-        _server_uri,
-        [this](qb::io::tcp::socket socket) {
-            if (socket.is_open()) {
-                onConnected(std::move(socket));
-            } else {
-                onConnectionFailed();
-            }
-        },
-        std::chrono::duration_cast<qb::duration>(CONNECT_TIMEOUT));
+    const auto timeout = std::chrono::duration_cast<qb::duration>(CONNECT_TIMEOUT);
+    spawn([uri = _server_uri, timeout](qb::ScopedCoroContext ctx) -> qb::io::async::task<void> {
+        auto socket = co_await qb::io::async::tcp::connect<qb::io::transport::tcp>(uri, timeout);
+        if (ctx.cancelled())
+            co_return; // the actor is gone; the socket, if there is one, closes here
+        ctx.push<ConnectedEvent>(socket ? std::make_shared<qb::io::tcp::socket>(std::move(*socket)) : nullptr);
+    });
+}
+
+/**
+ * @brief Takes the outcome of a connection attempt
+ *
+ * An ordinary event handler: it runs on the actor's own thread and only while the actor is alive.
+ */
+void
+ClientActor::on(const ConnectedEvent &event) {
+    if (event.socket) {
+        onConnected(std::move(*event.socket));
+    } else {
+        onConnectionFailed();
+    }
 }
 
 /**

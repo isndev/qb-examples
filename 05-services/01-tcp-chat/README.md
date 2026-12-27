@@ -87,7 +87,7 @@ This example showcases a wide range of QB framework features:
     * Specializing `qb::allocator::pipe<char>::put<CustomMessage>()` for serialization.
     * Using `switch_protocol<Protocol>()` to activate the protocol on a connection.
 * **Stream-Based Sending**: `*this << message_object;` — for example `*this << auth;`
-  (`client/ClientActor.cpp:238`) and `*this << msg;` (`:267`). **There is no `Protocol::end` here**: `ChatProtocol`
+  (`client/ClientActor.cpp:249`) and `*this << msg;` (`:278`). **There is no `Protocol::end` here**: `ChatProtocol`
   (`shared/Protocol.h:167-250`) declares none, because the frame is self-delimiting — its fixed `MessageHeader`
   (`shared/Protocol.h:77-82`: magic, version, type, **length**) carries the payload length, and the
   `qb::allocator::pipe<char>::put<Message>` specialization writes header and payload in one go. `Protocol::end` is a real idiom, but only for qb's **text** protocols (`qb::protocol::text::command`), where it
@@ -98,7 +98,8 @@ This example showcases a wide range of QB framework features:
 * **Lifetime-bound delays**: `spawn(...)` + `co_await ctx.sleep(d)` + a self-addressed tick event, used by the client
   for its reconnect delay (`ClientActor::scheduleReconnect()`). Not `qb::io::async::callback(func, delay)`: that timer
   belongs to the event loop, not to the actor, so it fires after `~Actor()` — and an `is_alive()` guard inside it is
-  itself the use-after-free.
+  itself the use-after-free. The connection attempt is awaited in the same way (`ClientActor::connect()`), and its
+  outcome comes back as a `ConnectedEvent`: the callback of `qb::io::async::tcp::connect` belongs to the event loop too.
 * **Thread-Safe Console I/O**: `qb::io::cout()`, `qb::io::cerr()`.
 
 ## How to Build and Run

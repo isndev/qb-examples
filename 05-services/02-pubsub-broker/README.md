@@ -68,6 +68,7 @@ they are subscribed to.
     * Session Management with Timeouts (`BrokerSession`).
     * `qb::io::uri`; `spawn(...)` + `co_await ctx.sleep(d)` + a `ReconnectTickEvent` for the client's reconnect delay
       (`ClientActor::scheduleReconnect()` — a lifetime-bound wait, not a loop-owned `qb::io::async::callback` timer);
+      the connection attempt awaited in the same way, its outcome sent back as a `ConnectedEvent`;
       `qb::ICallback` (client input).
 
 ## Zero-Copy Message Handling
