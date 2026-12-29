@@ -58,7 +58,7 @@ jobs:
 
     steps:
       - name: Check out this repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: examples
           ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
@@ -92,24 +92,24 @@ jobs:
           echo "QB_REF=${ref}" >> "${GITHUB_ENV}"
 
       - name: Check out isndev/qb
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: isndev/qb
           ref: ${{ env.QB_REF }}
           path: qb
 
       - name: Check out the three qbm modules
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: isndev/qbm-http
           ref: ${{ env.QB_REF }}
           path: qbm/http
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: isndev/qbm-pgsql
           ref: ${{ env.QB_REF }}
           path: qbm/pgsql
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: isndev/qbm-redis
           ref: ${{ env.QB_REF }}
