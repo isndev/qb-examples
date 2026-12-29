@@ -44,7 +44,7 @@ citation of it, the day the program is written.
 
 ## Start here
 
-`01-actors/01-hello-actor.cpp` is the first program: one actor, one event, one core, and the
+`01-actors/01-hello-actor.cpp` is the first program: two actors, one event, one core, and the
 `@expect` line it prints when it works. Read its header block before its code — every program's
 header says what it teaches and what it prints, and the corpus runner asserts the latter.
 
