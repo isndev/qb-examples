@@ -1,6 +1,6 @@
 #
 # qb - C++ Actor Framework
-# Copyright (c) 2011-2025 qb - isndev (cpp.actor). All rights reserved.
+# Copyright (c) 2011-2026 qb - isndev (cpp.actor). All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -209,7 +209,7 @@ endfunction()
 #     [DEFINES   ...] [INCLUDES ...]
 #     [TARGET_VAR <var>])                      # derived target name, back to the caller
 #
-# Forwards to `qb_add_executable` (qb/cmake/qbFunctions.cmake:301), which owns the
+# Forwards to `qb_add_executable` (qb/cmake/qbFunctions.cmake:309), which owns the
 # capability gate at :308-314. NAME and OUTPUT_NAME are refused, not forwarded: they
 # are the two strings whose hand-writing this wrapper exists to abolish.
 #

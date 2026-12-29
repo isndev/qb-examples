@@ -1,4 +1,4 @@
-# examples build — the 99-program corpus, built and roster-verified in this repository's
+# examples build — the 108-program corpus, built and roster-verified in this repository's
 # own CI (Huly QB-7).
 #
 # Until this lane existed, isndev/qb-examples shipped NO workflow at all: its only coverage

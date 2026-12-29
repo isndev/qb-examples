@@ -1,6 +1,6 @@
 #
 # qb - C++ Actor Framework
-# Copyright (c) 2011-2025 qb - isndev (cpp.actor). All rights reserved.
+# Copyright (c) 2011-2026 qb - isndev (cpp.actor). All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,11 +16,11 @@
 #
 
 # -----------------------------------------------------------------------------
-# Tier 04 — the eleven shipped interaction patterns
+# Tier 04 — the twelve shipped interaction patterns
 #
-# `qb/core/patterns/` ships eleven headers, every one unit- and benchmark-tested, and until
-# this tier landed the corpus included NONE of them: zero `#include` of anything under that
-# directory across 113 files, and `qb::ask` — the primitive six of the eleven are built on —
+# `qb/core/patterns/` ships twelve headers, including spawn.h. Before the tier landed,
+# the corpus included none of the original eleven headers. A survey found zero includes
+# of the directory across 113 files, and `qb::ask` — used by six of those eleven —
 # had zero call sites in 55 programs. This tier is that gap, closed.
 #
 # Every target below is DERIVED from the directory and the source file by `qb_example`
@@ -35,9 +35,9 @@
 #     04-patterns/07-saga.cpp                      ->  qb-example-patterns-saga
 #     04-patterns/08-batching-and-idempotency.cpp  ->  qb-example-patterns-batching-and-idempotency
 #     04-patterns/09-discovery.cpp                 ->  qb-example-patterns-discovery
+#     04-patterns/10-spawn-on.cpp                  ->  qb-example-patterns-spawn-on
 #
-# THE NUMBERING IS DENSE HERE, unlike tiers 01 and 03, because this tier is complete: all
-# eleven headers have a demonstrator. There is no hole to reserve.
+# Ten consecutive lessons demonstrate all twelve headers.
 #
 # DEPENDS is qb-core alone, for every program. The patterns are header-only helpers layered on
 # `qb::Actor` / `qb::ScopedCoroContext`, so nothing here links a library qb-core does not

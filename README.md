@@ -53,19 +53,19 @@ retired in 3.0; what replaced each program is recorded under `[3.0.0]` in [CHANG
 
 ## Building and running
 
-This directory is its own repository (`isndev/qb-examples`) and **cannot be configured standalone**:
-its `CMakeLists.txt` calls `qb_status_message`, `qb_add_executable` and
-`qb_stage_example_resources`, which only qb defines, and it returns without adding a target when
-`QB_BUILD_EXAMPLES` is undefined. Build it from the superproject:
+The [public build driver](.github/ci/superbuild/CMakeLists.txt) loads qb's build helpers, then the
+three modules and this tree. Resource staging lives in `cmake/qbExampleResources.cmake` here.
+From a workspace with matching checkouts in `qb/`, `qbm/{http,pgsql,redis}/` and `examples/`,
+build the first example with CMake 3.25 or newer.
 
 ```bash
-cmake --preset release
-cmake --build --preset release --target qb-example-actors-hello-actor
+cmake -S examples/.github/ci/superbuild -B build/presets/release -DCMAKE_BUILD_TYPE=Release -DQB_EXAMPLES_CI_QB_DIR="$PWD/qb" -DQB_EXAMPLES_CI_QBM_DIR="$PWD/qbm" -DQB_EXAMPLES_CI_EXAMPLES_DIR="$PWD/examples"
+cmake --build build/presets/release --target qb-example-actors-hello-actor
 ./build/presets/release/examples/01-actors/qb-example-actors-hello-actor
 ```
 
 Examples that read assets (`resources/...`) have them staged next to the binary. Programs that
 resolve those paths through `qb::io::sys::resolve_resource` can run from another working directory;
 programs that intentionally pass a relative path to the API they demonstrate must be launched from
-the binary directory. `dev/agent/run-examples.py` does that for the corpus. Each tier and module
-directory has its own README with the details.
+the binary directory. See the tier guides and individual service and application READMEs
+for the working directory and arguments each program needs.
